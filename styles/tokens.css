@@ -1,0 +1,98 @@
+/* Warm Editorial — generated from tokens.json */
+
+:root, [data-theme="light"] {
+  --bg-primary: #f4f3ee;
+  --bg-secondary: #eeede6;
+  --bg-inverse: #191817;
+  --text-primary: #191817;
+  --text-secondary: #5a554e;
+  --text-muted: #8a847a;
+  --on-inverse: #f4f3ee;
+  --accent: #c96442;
+  --accent-hover: #b55738;
+  --accent-soft: #e89268;
+  --accent-text: #a8502f;
+  --on-accent: #f4f3ee;
+  --border: #d8d3c8;
+  --success: #6b7a3d;
+  --warning: #c98a42;
+  --danger: #a53e2a;
+  --shadow-modal: 0 8px 24px rgba(25, 24, 23, 0.08);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg-primary: #1f1e1c;
+  --bg-secondary: #2a2926;
+  --bg-inverse: #f4f3ee;
+  --text-primary: #f0eee6;
+  --text-secondary: #b8b2a7;
+  --text-muted: #8f897e;
+  --on-inverse: #191817;
+  --accent: #d97757;
+  --accent-hover: #e0896a;
+  --accent-soft: #7a4532;
+  --accent-text: #e0896a;
+  --on-accent: #191817;
+  --border: #3d3a35;
+  --success: #9cab6a;
+  --warning: #dca25e;
+  --danger: #e07a62;
+  --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-primary: #1f1e1c;
+    --bg-secondary: #2a2926;
+    --bg-inverse: #f4f3ee;
+    --text-primary: #f0eee6;
+    --text-secondary: #b8b2a7;
+    --text-muted: #8f897e;
+    --on-inverse: #191817;
+    --accent: #d97757;
+    --accent-hover: #e0896a;
+    --accent-soft: #7a4532;
+    --accent-text: #e0896a;
+    --on-accent: #191817;
+    --border: #3d3a35;
+    --success: #9cab6a;
+    --warning: #dca25e;
+    --danger: #e07a62;
+    --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+:root {
+  --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --measure: 680px;
+  --shell: 1180px;
+  --gutter: 24px;
+}
+.display { font-family: var(--font-serif); font-size: 62px; line-height: 1.05; font-weight: 500; letter-spacing: -0.015em; }
+.h1 { font-family: var(--font-serif); font-size: 50px; line-height: 1.1; font-weight: 500; letter-spacing: -0.015em; }
+.h2 { font-family: var(--font-serif); font-size: 40px; line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; }
+.h3 { font-family: var(--font-serif); font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+.h4 { font-family: var(--font-serif); font-size: 26px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+.h5 { font-family: var(--font-serif); font-size: 21px; line-height: 1.3; font-weight: 500; }
+.lede { font-family: var(--font-sans); font-size: 21px; line-height: 1.5; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 1.6; font-weight: 400; }
+.body-sm { font-family: var(--font-sans); font-size: 15px; line-height: 1.6; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 15px; line-height: 1.4; font-weight: 500; letter-spacing: 0.02em; }
+.eyebrow { font-family: var(--font-sans); font-size: 13px; line-height: 1.4; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 1.5; font-weight: 400; }
+.code { font-family: var(--font-mono); font-size: 15px; line-height: 1.6; font-weight: 400; }
+.mono-label { font-family: var(--font-mono); font-size: 13px; line-height: 1.4; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
