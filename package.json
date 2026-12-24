@@ -1,9 +1,9 @@
 {
   "name": "rain-on-a-street",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Heavy rain on a city street, cut open down to the sewer pipe. An educational simulation in the browser.",
+  "description": "Keep the café dry: plant a street against a cloudburst. An educational water simulation in the browser.",
   "scripts": { "test": "node --test", "start": "python3 -m http.server 8080", "stamp": "node stamp.mjs" },
   "engines": { "node": ">=20" }
 }

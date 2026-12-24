@@ -1,26 +1,30 @@
 # Rain on a street
 
-The same rain floods a street of asphalt and leaves a planted street almost dry.
+A cloudburst floods a street. Plant five places, let the same rain fall again, and keep the café dry.
 
-![A city street in the evening rain, cut open down to the sewer pipe](share.png)
+![A street block in 3D in the evening rain, cut open down to the sewer pipe. The street in front of the café is under water](share.png)
 
-A street of 150 m, cut open along its front edge. Rain runs over the asphalt, falls into the storm drains and fills the sewer pipe. When the pipe is full, the water comes back up and stands on the street. Then you plant the street, and the same rain stays in the beds.
+**[Open it in the browser](https://omidabduli.github.io/rain-on-a-street/)**
 
-Drag the slider to change the rain. Click or drag on the street to turn asphalt into planted beds.
+The street slopes down to the café from both sides. Asphalt sends the rain to the drains, and after a few minutes the sewer pipe is full. Then you decide what becomes green: parking spaces, parts of the car park, or flat roofs. The water is calculated while you watch.
 
-> This is an educational project, made to show and explain, and for presentation purposes only. It is not a tool for designing drains or planted beds, and not a flood warning.
+Click a place to plant it. Drag to look around, or swipe sideways on a phone.
 
-## Same rain, different streets
+> This is an educational project, made to show and explain, and for presentation purposes only. It is not a tool for designing drains, roofs or planted beds, and not a flood warning.
 
-After one hour of 60 mm:
+## The place matters more than the number
 
-| Street | Deepest water on the street | Waiting in the beds | Soaked in |
-|---|---|---|---|
-| All asphalt | 26 cm | 0 m³ | 0 m³ |
-| One side planted | 11 cm | 187 m³ | 59 m³ |
-| Both sides planted | 6 cm | 245 m³ | 104 m³ |
+The same storm every time: 60 mm in half an hour. The step of the café is 5 cm high.
 
-The beds help mostly because they lie 25 cm lower than the street and hold the water back. The soil is slower. It takes in about a fifth of the rain during that hour, and most of the rest later.
+| Planted | Highest water at the door | Held back after 30 minutes |
+|---|---|---|
+| Nothing | 11 cm | 0 m³ |
+| Five places at the two ends of the street | 7.2 cm | 18 m³ |
+| Three roofs and two beds | 6.1 cm | 36 m³ |
+| Five beds around the café | 3.8 cm | 56 m³ |
+| All 23 places | 0.2 cm | 84 m³ |
+
+Beds at the top of the slope stay half empty, because the water runs past them. Beds in the hollow fill up.
 
 ## Is it right?
 
@@ -30,24 +34,25 @@ The street is invented, so no measurement of it exists. Each part is checked aga
 |---|---|---|
 | Steady rain on a paved slope of 100 m, depth at its foot | 5.724 mm | 5.727 mm |
 | Time until 100 mm has soaked into the soil | 91.88 min | 91.86 min |
-| Pipe at 73.5 l/s | 75.0% full | 75.0% full |
-| Slope of the pressure line at 1.5 times the full flow | 0.003375 | 0.003375 |
-| Wave in a half full pipe | 1.25 m/s | 1.24 m/s |
-| Water balance over 729 m³ of rain | error 10⁻¹⁰ m³ | 0 |
+| Pipe at 24.3 l/s | 75.0% full | 75.0% full |
+| Slope of the pressure line at 1.5 times the full flow | 0.0045 | 0.0045 |
+| Wave in a half full pipe | 0.99 m/s | 0.98 m/s |
+| Water balance over 166 m³ of rain | error below 10⁻¹⁰ m³ | 0 |
 
 [STUDY.md](STUDY.md) has the sources, the method, and what is uncertain. `npm test` recomputes the simulated numbers in both tables. It needs Node 20 or later and nothing else.
 
 ## How it works
 
 - `src/laws.js`: the formulas for pipe flow, running water and soaking in
-- `src/street.js`: the invented street, its pipe and its soil
-- `src/engine.js`: the simulation of the surface, the soil, the drains and the pipe
-- `src/scene.js`: the picture, drawn in one shader from the simulated water
-- `src/main.js`: the slider, the planting and the names
+- `src/street.js`: the invented street, its pipe, its soil and the 23 places
+- `src/engine.js`: the simulation of the surface, the soil, the roofs, the drains and the pipe
+- `src/model.js`: the houses, cars, trees and flowers, built from code
+- `src/scene.js`: the 3D picture with shadows, wet asphalt, reflections and rain (WebGL 2, no library)
+- `src/main.js`: the game, the camera and the words
 
 ## What it leaves out
 
-Evaporation, leaves that catch rain, blocked drains, cellars and dirty water. The pipe is assumed to go on below the picture just as full as it is here. Heights are drawn about 17 times larger than lengths (more on a phone). The houses, the trees, the light and the person with the umbrella are decoration.
+Evaporation, blocked drains, cellars and dirty water. The pipe is assumed to go on below the picture just as full as it is here. No water runs in or out at the two ends of the street. Everything has its true size except the sewer pipe, which is drawn almost four times too wide.
 
 ## Run it
 

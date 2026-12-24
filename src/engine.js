@@ -2,8 +2,8 @@
 //   Surface: thin water running over the ground, in two directions (shallow water without the advection term, Manning friction)
 //   soil:    planted ground that takes water in (Green and Ampt), stores it and passes it on downwards
 //   Pipe:    water in the sewer, part full or under pressure (Saint-Venant with a Preissmann slot)
-import { G, circle, soak } from './laws.js?v=202612242214';
-import * as S from './street.js?v=202612242214';
+import { G, circle, soak } from './laws.js?v=202612242301';
+import * as S from './street.js?v=202612242301';
 
 /** Thin water on an uneven ground. Cells i (along) + j * nx (across). Closed at the sides, open or closed at the two ends. */
 export class Surface {
@@ -19,8 +19,16 @@ export class Surface {
     const k = (G * step * rough * rough) / deep ** (7 / 3);
     return (Math.sign(drive) * (Math.sqrt(1 + 4 * k * Math.abs(drive)) - 1)) / (2 * k);
   }
+  /** On smooth ground this scheme can slosh from cell to cell. Mixing a little of the neighbouring flows into each flow stops that (de Almeida and others, 2012). */
+  #calm(q, count, stride, lines, jump) {
+    for (let l = 0; l < lines; l++) {
+      let before = q[l * jump];
+      for (let k = 1; k < count - 1; k++) { const f = l * jump + k * stride, now = q[f]; q[f] = 0.8 * now + 0.1 * (before + q[f + stride]); before = now; }
+    }
+  }
   step(dt) {
     const { nx, nz, dx, dz, h, qx, qz, keep, open } = this;
+    this.#calm(qx, nx + 1, 1, nz, nx + 1); this.#calm(qz, nz + 1, nx, nx, 1);
     for (let j = 0; j < nz; j++) {
       for (let i = 1; i < nx; i++) { const f = i + j * (nx + 1); qx[f] = this.#flow(qx[f], i - 1 + j * nx, i + j * nx, dt, dx); }
       const last = nx - 1 + j * nx, out = (c) => (Math.max(0, h[c] + this.bed[c] - this.crest[c]) ** (5 / 3) * Math.sqrt(this.endSlope)) / this.n[c]; // what stands above the crest runs away over the ends
@@ -106,24 +114,35 @@ export class Pipe {
 
 export class Street {
   constructor() {
-    const { NX, NZ } = S, cells = NX * NZ, dx = S.LONG / NX, dz = S.WIDE / NZ;
-    Object.assign(this, { dx, dz, cell: dx * dz, time: 0, rain: 0, green: new Uint8Array(S.COLS * S.ROWS) });
+    const { NX, NZ } = S, cells = NX * NZ, dx = S.LONG / NX, dz = S.WIDE / NZ, at = (x, z) => Math.floor(x / dx) + NX * Math.floor(z / dz);
+    Object.assign(this, { dx, dz, cell: dx * dz, time: 0, rain: 0, green: new Uint8Array(S.PIECES.length) });
     this.top = Float64Array.from({ length: cells }, (_, c) => S.ground(((c % NX) + 0.5) * dx, (((c / NX) | 0) + 0.5) * dz));
-    this.surface = new Surface({ nx: NX, nz: NZ, dx, dz, bed: this.top.slice(), n: new Float64Array(cells).fill(S.ASPHALT), open: [true, true], endSlope: 0.004, crest: this.top });
+    this.house = new Uint8Array(cells); this.bed = new Uint8Array(cells); // which cells lie under a house, and which are planted
+    this.roofs = S.HOUSES.map((h) => {
+      for (let x = h.x0; x < h.x1; x += dx) for (let z = S.FRONT; z < S.WIDE; z += dz) this.house[at(x, z)] = 1;
+      const wide = h.x1 - h.x0, row = S.FRONT - dz / 2; // two rain pipes, one at each corner, end on the pavement
+      return { area: wide * (S.WIDE - S.FRONT), yard: wide * S.YARDS, green: false, held: 0, down: [at(h.x0 + dx / 2, row), at(h.x1 - dx / 2, row)], piece: S.PIECES.findIndex((p) => p.house === h) };
+    });
+    const bed = this.top.slice(); this.house.forEach((h, c) => { if (h) bed[c] = 50; }); // walls: water cannot get in
+    this.surface = new Surface({ nx: NX, nz: NZ, dx, dz, bed, n: new Float64Array(cells).fill(S.ASPHALT) });
     this.soil = new Float64Array(cells);     // water in the soil, m
     const shafts = new Float64Array(NX);
-    this.drains = S.DRAINS.map((x) => { const i = Math.floor(x / dx); shafts[i] = S.DRAIN.shaft; return { i, x: (i + 0.5) * dx, flow: 0 }; });
+    this.drains = S.DRAINS.map(([i, j]) => { shafts[i] += S.DRAIN.shaft; return { i, c: i + j * NX, flow: 0 }; });
     this.pipe = new Pipe({ cells: NX, dx, ...S.PIPE, invert: Float64Array.from({ length: NX }, (_, i) => S.invert((i + 0.5) * dx)), shafts });
     this.inflow = new Float64Array(NX);
+    this.wide = S.LONG * S.WIDE + this.roofs.reduce((a, r) => a + r.yard, 0); // all the ground the rain falls on, m²
+    this.cells = S.PIECES.map((p) => { const list = []; if (p.kind !== 'roof') for (let x = p.x0; x < p.x1; x += dx) for (let z = p.z0; z < p.z1; z += dz) list.push(at(x, z)); return list; });
+    this.door = at(S.DOOR.x, S.FRONT - dz / 2);
     this.fallen = 0; this.sunk = 0; // m³: all rain so far, and all water that has passed through the soil into the ground below
   }
 
-  tileOf(c) { return (((c % S.NX) * S.COLS / S.NX) | 0) + (((c / S.NX | 0) * S.ROWS / S.NZ) | 0) * S.COLS; }
-  /** Change one piece of the street. The water on it stays; the water in its soil goes on into the ground below. */
-  plant(tile, green) {
-    if (!!this.green[tile] === green) return;
-    this.green[tile] = green ? 1 : 0;
-    for (let c = 0; c < S.NX * S.NZ; c++) if (this.tileOf(c) === tile) {
+  /** Change one piece. The water on it stays; the water in its soil goes on into the ground below. */
+  plant(k, green) {
+    if (!!this.green[k] === green) return;
+    this.green[k] = green ? 1 : 0;
+    const roof = this.roofs.find((r) => r.piece === k); if (roof) { roof.green = green; if (!green) { this.surface.h[roof.down[0]] += roof.held / this.cell; roof.held = 0; } }
+    for (const c of this.cells[k]) {
+      this.bed[c] = green ? 1 : 0;
       this.surface.bed[c] = this.top[c] - (green ? S.HOLLOW : 0);
       this.surface.n[c] = green ? S.GRASS : S.ASPHALT;
       if (!green) { this.sunk += this.soil[c] * this.cell; this.soil[c] = 0; }
@@ -132,8 +151,9 @@ export class Street {
 
   #exchange(dt) { // storm drains, between the street and the pipe
     const { surface, pipe, inflow } = this, { grate, edge, orifice, weir, shaft } = S.DRAIN;
+    for (const d of this.drains) inflow[d.i] = 0;
     for (const d of this.drains) {
-      const c = d.i, rim = this.top[c], street = surface.h[c] + surface.bed[c], below = pipe.level[c];
+      const c = d.c, rim = this.top[c], street = surface.h[c] + surface.bed[c], below = pipe.level[d.i];
       let q = 0; // into the pipe
       if (below <= rim) { const over = street - rim; if (over > 0) q = Math.min(weir * edge * over ** 1.5, orifice * grate * Math.sqrt(2 * G * over)); }
       else { const head = Math.max(street, rim) - below; q = Math.sign(head) * orifice * grate * Math.sqrt(2 * G * Math.abs(head)); }
@@ -141,25 +161,29 @@ export class Street {
       const most = q > 0 ? Math.min((street - rim) * this.cell, Math.max(0, below > rim ? street - below : 1e9) * shaft * 0.5) : Math.max(0, below - Math.max(street, rim)) * shaft * 0.5;
       q = Math.sign(q) * Math.min(Math.abs(q), most / dt);
       surface.h[c] = Math.max(0, surface.h[c] - (q * dt) / this.cell);
-      inflow[c] = q; d.flow += (q - d.flow) * Math.min(1, dt / 5);
+      inflow[d.i] += q; d.flow += (q - d.flow) * Math.min(1, dt / 5);
     }
   }
 
   /** Move on by `seconds` of rain at `this.rain` (m/s). */
   step(seconds) {
-    const { surface, pipe, soil, dz } = this, { NX, NZ, SOIL } = S, room = SOIL.deep * SOIL.room;
+    const { surface, pipe, soil, dz, cell } = this, { SOIL } = S, room = SOIL.deep * SOIL.room;
     while (seconds > 1e-9) {
       let deep = 0.02; for (const h of surface.h) if (h > deep) deep = h;
       const dt = Math.min(seconds, 0.5, (0.6 * dz) / Math.sqrt(2 * G * deep));
       seconds -= dt; this.time += dt;
       const wet = this.rain * dt;
-      this.fallen += wet * S.LONG * (S.WIDE + 2 * S.ROOFS);
+      this.fallen += wet * this.wide;
+      for (const r of this.roofs) {
+        const keep = r.green ? Math.min(wet * r.area, S.ROOF_HOLDS * r.area - r.held) : 0; r.held += keep;
+        const down = wet * (r.area + r.yard) - keep; for (const c of r.down) surface.h[c] += down / 2 / cell;
+      }
       for (let c = 0; c < surface.h.length; c++) {
-        const row = (c / NX) | 0;
-        surface.h[c] += wet + (row === 0 || row === NZ - 1 ? (wet * S.ROOFS) / dz : 0); // the roofs drain onto the edges of the street
-        if (!this.green[this.tileOf(c)]) continue;
+        if (this.house[c]) continue;
+        surface.h[c] += wet;
+        if (!this.bed[c]) continue;
         const down = Math.min(soil[c], (dt * SOIL.below * soil[c]) / room);
-        soil[c] -= down; this.sunk += down * this.cell;
+        soil[c] -= down; this.sunk += down * cell;
         const take = Math.min(room - soil[c], soak(soil[c], surface.h[c], dt, SOIL));
         surface.h[c] -= take; soil[c] += take;
       }
@@ -172,12 +196,14 @@ export class Street {
   /** Where all the water is, m³. */
   balance() {
     let street = 0, beds = 0, soil = 0;
-    this.surface.h.forEach((h, c) => { if (this.green[this.tileOf(c)]) beds += h * this.cell; else street += h * this.cell; soil += this.soil[c] * this.cell; });
-    const pipe = this.pipe.volume(), out = this.pipe.out, over = this.surface.left;
-    return { rain: this.fallen, street, beds, soil, sunk: this.sunk, pipe, out, over, error: this.fallen - street - beds - soil - this.sunk - pipe - out - over };
+    this.surface.h.forEach((h, c) => { if (this.bed[c]) beds += h * this.cell; else street += h * this.cell; soil += this.soil[c] * this.cell; });
+    const roofs = this.roofs.reduce((a, r) => a + r.held, 0), pipe = this.pipe.volume(), out = this.pipe.out;
+    return { rain: this.fallen, street, beds, soil, roofs, sunk: this.sunk, pipe, out, error: this.fallen - street - beds - soil - roofs - this.sunk - pipe - out };
   }
+  /** Water at the door of the café, m. */
+  atDoor() { return this.surface.h[this.door]; }
   /** Deepest water on paved ground, m. */
-  deepest() { let d = 0; this.surface.h.forEach((h, c) => { if (h > d && !this.green[this.tileOf(c)]) d = h; }); return d; }
+  deepest() { let d = 0; this.surface.h.forEach((h, c) => { if (h > d && !this.bed[c]) d = h; }); return d; }
   /** How full the pipe is, 0 to 1. */
   filled() { let v = 0; for (const a of this.pipe.inside) v += a; return v / (this.pipe.full * this.pipe.cells); }
 }

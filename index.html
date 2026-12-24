@@ -3,80 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rain on a street: why asphalt floods and planted ground does not</title>
-<meta name="description" content="A city street in heavy rain, cut open down to the sewer pipe. Turn up the rain, watch the drains overflow, then plant the street.">
+<title>Rain on a street: keep the café dry</title>
+<meta name="description" content="A cloudburst floods a street. Plant five places, let it rain again, and see if the café stays dry. A small game with a real water calculation.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Same rain, dry street">
-<meta property="og:description" content="Turn up the rain, watch the drains overflow, then plant the street.">
+<meta property="og:title" content="Keep the café dry">
+<meta property="og:description" content="A cloudburst floods the street. Plant five places and try the same rain again.">
 <meta property="og:image" content="https://omidabduli.github.io/rain-on-a-street/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316222f'/%3E%3Cpath d='M9 5l-2 7M17 4l-2 7M25 5l-2 7' stroke='%23d9cfbf' stroke-width='2'/%3E%3Cpath d='M0 17h32v9a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6z' fill='%235a4230'/%3E%3Ccircle cx='16' cy='25' r='4.5' fill='%233f8f9c' stroke='%23ffc48a' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles/tokens.css?v=202612242214">
-<link rel="stylesheet" href="styles/components.css?v=202612242214">
-<link rel="stylesheet" href="styles/street.css?v=202612242214">
+<link rel="stylesheet" href="styles/tokens.css?v=202612242301">
+<link rel="stylesheet" href="styles/components.css?v=202612242301">
+<link rel="stylesheet" href="styles/street.css?v=202612242301">
 </head>
 <body>
 <main>
-  <section class="scene" id="scene" aria-label="Simulation of a city street in the rain, cut open down to the sewer pipe">
+  <section class="scene" id="scene" aria-label="A street block in a cloudburst. Plant places so that the water stays out of the café.">
     <canvas id="picture" aria-hidden="true"></canvas>
+    <div id="marks" role="group" aria-label="Places you can plant"></div>
 
-    <header class="words">
-      <h1>Same rain, dry street.</h1>
-      <p>Asphalt sends it to the sewer. Planted beds hold it and let it sink in.</p>
+    <header class="words" aria-live="polite">
+      <h1 id="title">Keep the café dry.</h1>
+      <p id="text"></p>
     </header>
 
     <dl class="numbers">
-      <div><dt>Rain</dt><dd><span id="mm">60</span> <small>mm/h</small></dd></div>
+      <div><dt>Rain</dt><dd><span id="mm">0</span> <small>mm/h</small></dd></div>
       <div><dt>Sewer pipe</dt><dd><span id="full">0</span><small>% full</small></dd></div>
-      <div><dt>Water on the street</dt><dd><span id="deep">0</span> <small>cm</small></dd></div>
+      <div id="doorbox"><dt>At the café door</dt><dd><span id="door">0</span> <small>cm, step 5 cm</small></dd></div>
     </dl>
 
-    <div class="street">
-      <div id="pieces" role="group" aria-label="The ground of the street, in 24 pieces. Move with the arrow keys and press Enter to plant a piece or to pave it again."></div>
-      <p class="name" id="run"><b>Runoff</b> <span></span></p>
-      <p class="name" id="drain"><b>Storm drain</b> <span>down to the pipe</span></p>
-      <p class="name" id="soil"><b>Soil</b> <span></span></p>
-      <p class="name" id="pipe"><b>Sewer pipe</b> <span></span></p>
-      <p class="name" id="hint">Click or drag on the street to plant it.</p>
-    </div>
-
+    <p class="name" id="pipename"><b>Sewer pipe</b></p>
     <div class="control">
-      <label for="rain" id="caption">Drag to change the rain.</label>
-      <div>
-        <input type="range" id="rain" min="0" max="100" step="5" value="60">
-        <div class="under"><span>No rain</span><span id="clock"></span><button type="button" id="restart">Start again</button><span>Cloudburst</span></div>
-      </div>
-      <button type="button" class="we-btn" id="plant">Plant both sides</button>
+      <p id="left"></p>
+      <button type="button" class="we-btn" id="go"></button>
+      <button type="button" id="again" hidden>Clear all places</button>
+      <div id="clock" hidden><i></i></div>
     </div>
     <p class="purpose">An educational simulation, made for presentation. Not for engineering or safety decisions.</p>
   </section>
   <article class="we-shell notes">
     <div class="we-prose">
       <h2>What you are looking at</h2>
-      <p>A city street of 150 metres in the evening, cut open along its front edge. Rain falls on the street and on the roofs beside it. It runs over the asphalt, falls into the storm drains and leaves through the sewer pipe. One second here is one minute in the street.</p>
-      <p>Drag the slider to change the rain. Click or drag on the street to turn asphalt into planted beds, and again to turn it back. The button plants both sides and leaves the middle free for traffic. On a phone you see the lower half of the street, but the button changes all of it.</p>
-      <dl class="parts">
-        <div><dt>Runoff</dt><dd>Rain that cannot sink in and runs over the surface, a few millimetres deep.</dd></div>
-        <div><dt>Storm drain</dt><dd>The grate and the shaft below it. The water in the shaft shows the pressure in the pipe. When it reaches the street, the drain works backwards.</dd></div>
-        <div><dt>Sewer pipe</dt><dd>40 centimetres wide. Completely full, it can carry about 36 millimetres of rain an hour from this street and its roofs.</dd></div>
-        <div><dt>Soil</dt><dd>It stays dry under asphalt. In a planted bed the bright edge shows how deep the rain has come.</dd></div>
-      </dl>
+      <p>A street of 64 metres with six houses, cut open along its front edge. It slopes down to the café from both sides, by about half a metre. In half an hour, 60 millimetres of rain fall on it. The water runs over the asphalt into six storm drains and leaves through the sewer pipe. When the pipe is full, the rest stays, and it collects where the street is lowest: at the café.</p>
+      <p>You can plant five places. A planted parking space becomes a bed that lies 25 centimetres lower than the street. A planted roof keeps the first 30 millimetres of rain. Then the same rain falls again. If you keep the café dry with five places, try it with four.</p>
 
       <h2>Why it matters</h2>
       <p>A sewer is built for ordinary heavy rain, not for the rarest cloudburst. On 2 July 2011, between 90 and 135 millimetres fell on Copenhagen in less than two hours. The damage was about 6 billion Danish kroner. A bigger pipe under every street is expensive, so many cities also try to keep the rain where it falls. This idea is called a sponge city.</p>
 
-      <h2>Same rain, three streets</h2>
-      <p>This is what the simulation gives after one hour of 60 millimetres. The German weather service gives its highest warning above 40 millimetres in an hour.</p>
+      <h2>The place matters more than the number</h2>
+      <p>This is what the simulation gives for the same storm. The step of the café is 5 centimetres high. If you want to find the answer yourself, play first.</p>
       <table class="we-table">
-        <thead><tr><th>Street</th><th>Deepest water</th><th>Waiting in the beds</th><th>Soaked in</th></tr></thead>
+        <thead><tr><th>Planted</th><th>Highest water at the door</th><th>Held back after 30 minutes</th></tr></thead>
         <tbody>
-          <tr><td data-label="Street">All asphalt</td><td data-label="Deepest water">26 cm</td><td data-label="Waiting in the beds">0 m³</td><td data-label="Soaked in">0 m³</td></tr>
-          <tr><td data-label="Street">One side planted</td><td data-label="Deepest water">11 cm</td><td data-label="Waiting in the beds">187 m³</td><td data-label="Soaked in">59 m³</td></tr>
-          <tr><td data-label="Street">Both sides planted</td><td data-label="Deepest water">6 cm</td><td data-label="Waiting in the beds">245 m³</td><td data-label="Soaked in">104 m³</td></tr>
+          <tr><td data-label="Planted">Nothing</td><td data-label="Highest water at the door">11 cm</td><td data-label="Held back">0 m³</td></tr>
+          <tr><td data-label="Planted">Five places at the two ends of the street</td><td data-label="Highest water at the door">7.2 cm</td><td data-label="Held back">18 m³</td></tr>
+          <tr><td data-label="Planted">Three roofs and two beds</td><td data-label="Highest water at the door">6.1 cm</td><td data-label="Held back">36 m³</td></tr>
+          <tr><td data-label="Planted">Five beds around the café</td><td data-label="Highest water at the door">3.8 cm</td><td data-label="Held back">56 m³</td></tr>
+          <tr><td data-label="Planted">All 23 places</td><td data-label="Highest water at the door">0.2 cm</td><td data-label="Held back">84 m³</td></tr>
         </tbody>
       </table>
-      <p>In that hour 486 cubic metres of rain fall. The table shows something that is easy to miss: during the cloudburst the soil itself takes in only about a fifth. Half of the rain waits in the beds, because they lie 25 centimetres lower than the street. When the rain stops, it sinks in over the next ten hours or so. Beds that are level with the street would help much less.</p>
-      <p>A sponge also has a limit. Let it rain for two or three hours, and the beds are full and the street floods again.</p>
+      <p>In that half hour 129 cubic metres of rain fall. Beds at the top of the slope stay half empty, because the water runs past them. Beds in the hollow fill up. They help mostly because they are low: in that half hour the soil takes in only a small part of the water, and most of it waits on top. Beds level with the street would leave the café flooded.</p>
 
       <h2>Is it right?</h2>
       <p>The street is invented, so there is no measurement of it. But each part of the calculation can be compared with a known answer.</p>
@@ -85,23 +71,23 @@
         <tbody>
           <tr><td data-label="Check">Rain running off a paved slope of 100 m, depth at its foot</td><td data-label="Simulated">5.724 mm</td><td data-label="Known answer">5.727 mm</td></tr>
           <tr><td data-label="Check">Time until 100 mm has soaked into the soil</td><td data-label="Simulated">91.9 min</td><td data-label="Known answer">91.9 min</td></tr>
-          <tr><td data-label="Check">Depth in the pipe at 73.5 litres a second</td><td data-label="Simulated">75.0% full</td><td data-label="Known answer">75.0% full</td></tr>
-          <tr><td data-label="Check">Speed of a pressure wave in the full pipe model</td><td data-label="Simulated">17.5 m/s</td><td data-label="Known answer">17.6 m/s</td></tr>
-          <tr><td data-label="Check">Rain that got lost in the calculation, of 729 m³</td><td data-label="Simulated">less than a millionth of a litre</td><td data-label="Known answer">nothing</td></tr>
+          <tr><td data-label="Check">Depth in the pipe at 24.3 litres a second</td><td data-label="Simulated">75.0% full</td><td data-label="Known answer">75.0% full</td></tr>
+          <tr><td data-label="Check">Speed of a pressure wave in the full pipe model</td><td data-label="Simulated">13.9 m/s</td><td data-label="Known answer">13.9 m/s</td></tr>
+          <tr><td data-label="Check">Rain that got lost in the calculation, of 166 m³</td><td data-label="Simulated">less than a millionth of a litre</td><td data-label="Known answer">nothing</td></tr>
         </tbody>
       </table>
 
       <h2>What it leaves out</h2>
-      <p>The size of the street, its slopes, the pipe and the roof area are invented, but ordinary. The pipe is assumed to go on below the picture just as full as it is here. Water that evaporates or stays on leaves is left out, and so are blocked drains, cellars and dirty water. The soil is the same everywhere and was partly dry before the rain.</p>
-      <p>Heights are drawn <span id="stretch">many</span> times larger than lengths, so 10 centimetres of water look much deeper than they are. The water, the flow in the drains, the pipe and the wet soil are simulated. The movement you see on the water follows the simulated directions, but not the exact speed. The houses, the lamps, the trees, the light and the person with the umbrella are decoration.</p>
+      <p>The street, its slopes, the pipe and the yards behind the houses are invented, but ordinary. The pipe is small, on purpose. With a pipe of 30 instead of 25 centimetres the café would stay dry without any planting. The pipe is assumed to go on below the picture just as full as it is here, and no water runs in or out at the two ends of the street. Blocked drains, cellars and dirty water are left out.</p>
+      <p>Everything has its true size, except the sewer pipe, which is drawn almost four times too wide so that you can see it. The height of the water, where it runs, the drains, the pipe and the wet soil are simulated. The houses, the cars, the plants, the light and the movement on the water are there to make it nice to look at.</p>
 
       <h2>What it is for</h2>
-      <p>This is an educational project, made to show and explain, and for presentation purposes only. It is not a tool for designing drains or planted beds, and not a flood warning.</p>
+      <p>This is an educational project, made to show and explain, and for presentation purposes only. It is not a tool for designing drains, roofs or planted beds, and not a flood warning.</p>
 
       <p class="sources">Rain warnings: <a href="https://www.dwd.de/DE/wetter/warnungen_aktuell/kriterien/warnkriterien.html">Deutscher Wetterdienst</a>. Copenhagen 2011: <a href="https://meetingorganizer.copernicus.org/EMS2019/EMS2019-144.pdf">Matte and others, 2019</a>. Sponge cities: <a href="https://www.chinadaily.com.cn/a/202010/19/WS5f8cd158a31024ad0ba7f656.html">China Daily, 2020</a>. The soil values, the other sources and all checks are in the study, with the code, <a href="https://github.com/omidabduli/rain-on-a-street">on GitHub</a>. Made by Omid Abduli.</p>
     </div>
   </article>
 </main>
-<script type="module" src="src/main.js?v=202612242214"></script>
+<script type="module" src="src/main.js?v=202612242301"></script>
 </body>
 </html>
